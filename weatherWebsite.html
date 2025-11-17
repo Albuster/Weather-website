@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather - Beautiful & Simple</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-image 1s ease-in-out;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Weather Background Images */
+        .bg-clear-sky {
+            background-image: url('https://images.twinkl.co.uk/tw1n/image/private/t_630/u/ux/wolfgang-hasselmann-br-gllg7bs-unsplash-2_ver_1.jpg');
+        }
+        
+        .bg-thunderstorm {
+            background-image: url('https://www.vmcdn.ca/f/files/via/images/weather/metro-vancouver-weather-forecast-june-2025-thunderstorm.jpg;w=960');
+        }
+        
+        .bg-partly-cloudy {
+            background-image: url('https://www.app.com.pk/wp-content/uploads/2024/06/Partly-cloudyhot-weather.webp');
+        }
+        
+        .bg-rain {
+            background-image: url('https://img.freepik.com/free-vector/vector-rain-isolated-transparent-background_433751-176.jpg?semt=ais_hybrid&w=740&q=80');
+        }
+        
+        .bg-snow {
+            background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQi8qwbkNJKrfpOc71E3_eiAv_dJEveowVvvQ&s');
+        }
+        
+        .bg-lightning {
+            background-image: url('https://img.freepik.com/free-vector/realistic-lightning-bolts-flashes-composition-with-view-night-city-sky-with-clouds-thunderbolt-images_1284-28574.jpg?semt=ais_hybrid&w=740&q=80');
+        }
+        
+        .bg-fog {
+            background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8W09wHIIsEdSceAP8vAiH3C4sEUixo4ZrPA&s');
+        }
+        
+        .bg-overcast {
+            background-image: url('https://media.istockphoto.com/id/912014918/photo/blue-sky-with-cloud-background.jpg?s=612x612&w=0&k=20&c=BOrf4OSY6LFUIv4eAmMbmch28f-nCCUAlnGMdF9ichQ=');
+        }
+        
+        .bg-extreme-heat {
+            background-image: url('https://t3.ftcdn.net/jpg/02/68/48/90/360_F_268489083_Q5Vb8WaWyy3D5sYsmsheWq2cojgWDQ3T.jpg');
+        }
+        
+        .bg-extreme-cold {
+            background-image: url('https://www.shutterstock.com/image-photo/snowfall-on-winter-road-abstract-600nw-2596887623.jpg');
+        }
+        
+        .bg-sunrise-sunset {
+            background-image: url('https://media.istockphoto.com/id/1205289672/photo/majestic-bright-sunrise-over-ocean.jpg?s=612x612&w=0&k=20&c=sG7YEXKCLRu0Rn5FpIEgbefuKkeNO1wuV634C9ZMyuU=');
+        }
+        
+        .bg-cover-center {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-clear-sky bg-cover-center transition-all duration-1000">
+    <div class="max-w-6xl mx-auto p-4">
+        <!-- Main Content -->
+        <div class="w-full mx-auto text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2 drop-shadow-lg">Weather</h1>
+            <p class="text-white/80 mb-8 drop-shadow-md">Beautiful & Simple</p>
+            
+            <!-- Search Bar -->
+            <div class="relative mb-8 max-w-md mx-auto">
+                <input 
+                    type="text" 
+                    id="city-search" 
+                    placeholder="Search city or country, e.g. Tashkent or Uzbekistan" 
+                    class="w-full py-4 px-6 rounded-2xl glass text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent transition-all duration-300 shadow-lg"
+                >
+                <button id="search-btn" class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-white/20 text-white p-2 rounded-xl hover:bg-white/30 transition-colors duration-300 shadow-md">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <!-- Weather Card Column -->
+            <div class="lg:col-span-2">
+                <!-- Loading Spinner -->
+                <div id="loading-spinner" class="hidden flex justify-center mb-8">
+                    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+                </div>
+                
+                <!-- Weather Card -->
+                <div id="weather-card" class="rounded-2xl p-6 glass shadow-xl">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="text-left">
+                            <h2 id="city-name" class="text-2xl font-semibold text-white">Tashkent</h2>
+                            <p id="location-info" class="text-white/70 text-sm">Uzbekistan</p>
+                            <p id="date-time" class="text-white/70 text-sm">Today, 14:30</p>
+                            <p id="day-night-indicator" class="text-white/70 text-sm flex items-center mt-1">
+                                <span id="day-night-icon" class="mr-1">🌅</span>
+                                <span id="day-night-text">Day</span>
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <div id="temperature" class="text-5xl font-bold text-white">25°</div>
+                            <p id="weather-desc" class="text-white/70">Partly cloudy</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Weather Icon -->
+                    <div class="my-6 flex justify-center">
+                        <div id="weather-icon" class="text-8xl drop-shadow-lg">
+                            ⛅
+                        </div>
+                    </div>
+                    
+                    <!-- Weather Details -->
+                    <div class="grid grid-cols-2 gap-4 mt-4">
+                        <!-- Wind -->
+                        <div class="bg-white/20 rounded-xl p-3 border border-white/20">
+                            <div class="flex items-center justify-center mb-2">
+                                <svg class="w-5 h-5 text-white/70 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                <p class="text-white/70 text-sm font-medium">Wind</p>
+                            </div>
+                            <div class="text-center">
+                                <p id="wind-speed" class="text-white font-bold text-lg mb-1">4.5 km/h</p>
+                                <p id="wind-direction" class="text-white/60 text-xs">NE</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Humidity -->
+                        <div class="bg-white/20 rounded-xl p-3 border border-white/20">
+                            <div class="flex items-center justify-center mb-2">
+                                <svg class="w-5 h-5 text-white/70 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                                </svg>
+                                <p class="text-white/70 text-sm font-medium">Humidity</p>
+                            </div>
+                            <div class="text-center">
+                                <p id="humidity" class="text-white font-bold text-lg">22%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Error Message -->
+                <div id="error-message" class="hidden rounded-2xl p-6 bg-red-400/20 border border-red-400/30 text-white shadow-xl mt-6">
+                    <p id="error-text">Unable to fetch weather data. Please check the city name and try again.</p>
+                </div>
+            </div>
+
+            <!-- Weather Facts Card -->
+            <div class="lg:col-span-1">
+                <div id="weather-facts" class="rounded-2xl p-6 glass shadow-xl h-fit">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-white flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-yellow-300" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                            </svg>
+                            Global Extremes
+                        </h3>
+                        <button id="refresh-extremes" class="p-2 rounded-full glass hover:bg-white/20 transition-all duration-300" title="Refresh extremes">
+                            <svg id="refresh-icon" class="w-4 h-4 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Facts Loading -->
+                    <div id="facts-loading" class="hidden flex justify-center mb-4">
+                        <div class="text-white/70 text-sm flex items-center">
+                            <svg class="animate-spin h-4 w-4 mr-2 text-white" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Finding global extremes...
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- Hottest City -->
+                        <div class="bg-red-400/20 rounded-xl p-3 border border-red-400/30">
+                            <div class="flex items-center justify-between">
+                                <div class="text-left">
+                                    <p class="text-red-200 text-sm font-medium">🔥 Hottest</p>
+                                    <p id="hottest-city" class="text-white font-semibold text-sm">Loading...</p>
+                                    <p id="hottest-updated" class="text-white/60 text-xs mt-1">Just now</p>
+                                </div>
+                                <div class="text-red-300 text-2xl">🥵</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Coldest City -->
+                        <div class="bg-blue-400/20 rounded-xl p-3 border border-blue-400/30">
+                            <div class="flex items-center justify-between">
+                                <div class="text-left">
+                                    <p class="text-blue-200 text-sm font-medium">❄️ Coldest</p>
+                                    <p id="coldest-city" class="text-white font-semibold text-sm">Loading...</p>
+                                    <p id="coldest-updated" class="text-white/60 text-xs mt-1">Just now</p>
+                                </div>
+                                <div class="text-blue-300 text-2xl">🥶</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Windiest City -->
+                        <div class="bg-green-400/20 rounded-xl p-3 border border-green-400/30">
+                            <div class="flex items-center justify-between">
+                                <div class="text-left">
+                                    <p class="text-green-200 text-sm font-medium">💨 Windiest</p>
+                                    <p id="windiest-city" class="text-white font-semibold text-sm">Loading...</p>
+                                    <p id="windiest-updated" class="text-white/60 text-xs mt-1">Just now</p>
+                                </div>
+                                <div class="text-green-300 text-2xl">🌪️</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Most Humid -->
+                        <div class="bg-purple-400/20 rounded-xl p-3 border border-purple-400/30">
+                            <div class="flex items-center justify-between">
+                                <div class="text-left">
+                                    <p class="text-purple-200 text-sm font-medium">💧 Most Humid</p>
+                                    <p id="most-humid" class="text-white font-semibold text-sm">Loading...</p>
+                                    <p id="humid-updated" class="text-white/60 text-xs mt-1">Just now</p>
+                                </div>
+                                <div class="text-purple-300 text-2xl">💦</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="text-center text-white/60 text-sm mt-8 drop-shadow-md">
+            <p>Powered by Open-Meteo, OpenWeather & WeatherAPI</p>
+        </div>
+    </div>
+
+    <script>
+        // Weather code to background mapping
+        const weatherCodeToBackground = {
+            // Clear
+            0: { day: 'bg-clear-sky', night: 'bg-clear-sky' },
+            // Mainly clear
+            1: { day: 'bg-partly-cloudy', night: 'bg-partly-cloudy' },
+            // Partly cloudy
+            2: { day: 'bg-partly-cloudy', night: 'bg-partly-cloudy' },
+            // Overcast
+            3: { day: 'bg-overcast', night: 'bg-overcast' },
+            // Fog
+            45: { day: 'bg-fog', night: 'bg-fog' },
+            48: { day: 'bg-fog', night: 'bg-fog' },
+            // Drizzle
+            51: { day: 'bg-rain', night: 'bg-rain' },
+            53: { day: 'bg-rain', night: 'bg-rain' },
+            55: { day: 'bg-rain', night: 'bg-rain' },
+            // Freezing Drizzle
+            56: { day: 'bg-snow', night: 'bg-snow' },
+            57: { day: 'bg-snow', night: 'bg-snow' },
+            // Rain
+            61: { day: 'bg-rain', night: 'bg-rain' },
+            63: { day: 'bg-rain', night: 'bg-rain' },
+            65: { day: 'bg-rain', night: 'bg-rain' },
+            // Freezing Rain
+            66: { day: 'bg-snow', night: 'bg-snow' },
+            67: { day: 'bg-snow', night: 'bg-snow' },
+            // Snow
+            71: { day: 'bg-snow', night: 'bg-snow' },
+            73: { day: 'bg-snow', night: 'bg-snow' },
+            75: { day: 'bg-snow', night: 'bg-snow' },
+            // Snow grains
+            77: { day: 'bg-snow', night: 'bg-snow' },
+            // Rain showers
+            80: { day: 'bg-rain', night: 'bg-rain' },
+            81: { day: 'bg-rain', night: 'bg-rain' },
+            82: { day: 'bg-rain', night: 'bg-rain' },
+            // Snow showers
+            85: { day: 'bg-snow', night: 'bg-snow' },
+            86: { day: 'bg-snow', night: 'bg-snow' },
+            // Thunderstorm
+            95: { day: 'bg-thunderstorm', night: 'bg-thunderstorm' },
+            96: { day: 'bg-lightning', night: 'bg-lightning' },
+            99: { day: 'bg-lightning', night: 'bg-lightning' }
+        };
+        
+        // DOM Elements
+        const citySearch = document.getElementById('city-search');
+        const searchBtn = document.getElementById('search-btn');
+        const cityName = document.getElementById('city-name');
+        const locationInfo = document.getElementById('location-info');
+        const temperature = document.getElementById('temperature');
+        const weatherDesc = document.getElementById('weather-desc');
+        const windSpeed = document.getElementById('wind-speed');
+        const windDirection = document.getElementById('wind-direction');
+        const humidity = document.getElementById('humidity');
+        const weatherIcon = document.getElementById('weather-icon');
+        const dayNightIcon = document.getElementById('day-night-icon');
+        const dayNightText = document.getElementById('day-night-text');
+        const weatherCard = document.getElementById('weather-card');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const factsLoading = document.getElementById('facts-loading');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        const refreshExtremesBtn = document.getElementById('refresh-extremes');
+        const refreshIcon = document.getElementById('refresh-icon');
+        
+        // Weather Facts Elements
+        const hottestCity = document.getElementById('hottest-city');
+        const coldestCity = document.getElementById('coldest-city');
+        const windiestCity = document.getElementById('windiest-city');
+        const mostHumid = document.getElementById('most-humid');
+        const hottestUpdated = document.getElementById('hottest-updated');
+        const coldestUpdated = document.getElementById('coldest-updated');
+        const windiestUpdated = document.getElementById('windiest-updated');
+        const humidUpdated = document.getElementById('humid-updated');
+        
+        // Global variables
+        let currentTimezone = 'UTC';
+        let lastExtremeUpdate = null;
+        
+        // Weather code to description and emoji mapping
+        const weatherCodeMap = {
+            0: { desc: "Clear sky", emoji: "☀️" },
+            1: { desc: "Mainly clear", emoji: "🌤️" },
+            2: { desc: "Partly cloudy", emoji: "⛅" },
+            3: { desc: "Overcast", emoji: "☁️" },
+            45: { desc: "Fog", emoji: "🌫️" },
+            48: { desc: "Fog", emoji: "🌫️" },
+            51: { desc: "Light drizzle", emoji: "🌦️" },
+            53: { desc: "Drizzle", emoji: "🌦️" },
+            55: { desc: "Heavy drizzle", emoji: "🌧️" },
+            56: { desc: "Freezing drizzle", emoji: "🌧️" },
+            57: { desc: "Freezing drizzle", emoji: "🌧️" },
+            61: { desc: "Light rain", emoji: "🌦️" },
+            63: { desc: "Rain", emoji: "🌧️" },
+            65: { desc: "Heavy rain", emoji: "🌧️" },
+            66: { desc: "Freezing rain", emoji: "🌧️" },
+            67: { desc: "Freezing rain", emoji: "🌧️" },
+            71: { desc: "Light snow", emoji: "❄️" },
+            73: { desc: "Snow", emoji: "🌨️" },
+            75: { desc: "Heavy snow", emoji: "🌨️" },
+            77: { desc: "Snow grains", emoji: "❄️" },
+            80: { desc: "Light showers", emoji: "🌦️" },
+            81: { desc: "Showers", emoji: "🌧️" },
+            82: { desc: "Heavy showers", emoji: "🌧️" },
+            85: { desc: "Light snow showers", emoji: "❄️" },
+            86: { desc: "Snow showers", emoji: "🌨️" },
+            95: { desc: "Thunderstorm", emoji: "⛈️" },
+            96: { desc: "Thunderstorm", emoji: "🌩️" },
+            99: { desc: "Thunderstorm", emoji: "⛈️" }
+        };
+        
+        // Day/Night emoji mapping
+        const dayNightEmojiMap = {
+            day: { emoji: "☀️", text: "Day" },
+            night: { emoji: "🌙", text: "Night" }
+        };
+        
+        // Known extreme locations for fallback
+        const extremeLocations = {
+            hottest: { name: "Death Valley", country: "USA", lat: 36.5323, lon: -116.9325 },
+            coldest: { name: "Vostok Station", country: "Antarctica", lat: -78.4647, lon: 106.8375 },
+            windiest: { name: "Mount Washington", country: "USA", lat: 44.2706, lon: -71.3033 },
+            humid: { name: "Mawsynram", country: "India", lat: 25.2982, lon: 91.5833 }
+        };
+        
+        // Wind direction mapping
+        function getWindDirection(degrees) {
+            const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+            const index = Math.round(degrees / 22.5) % 16;
+            return directions[index];
+        }
+        
+        // Format time for a specific timezone
+        function formatTimeForTimezone(timezone) {
+            try {
+                const now = new Date();
+                const options = { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    timeZone: timezone,
+                    hour12: false
+                };
+                return now.toLocaleTimeString('en-US', options);
+            } catch (error) {
+                console.error('Error formatting time:', error);
+                return '--:--';
+            }
+        }
+        
+        // Format date for a specific timezone
+        function formatDateForTimezone(timezone) {
+            try {
+                const now = new Date();
+                const options = { 
+                    weekday: 'long', 
+                    month: 'short', 
+                    day: 'numeric',
+                    timeZone: timezone
+                };
+                return now.toLocaleDateString('en-US', options);
+            } catch (error) {
+                console.error('Error formatting date:', error);
+                return 'Unknown date';
+            }
+        }
+        
+        // Update date and time for a specific city
+        function updateCityDateTime() {
+            const dateElement = document.getElementById('date-time');
+            try {
+                const date = formatDateForTimezone(currentTimezone);
+                const time = formatTimeForTimezone(currentTimezone);
+                dateElement.textContent = `${date}, ${time}`;
+            } catch (error) {
+                console.error('Error updating city date time:', error);
+                dateElement.textContent = 'Time unavailable';
+            }
+        }
+        
+        // Update day/night indicator
+        function updateDayNightIndicator(isDay) {
+            const dayNightInfo = isDay ? dayNightEmojiMap.day : dayNightEmojiMap.night;
+            dayNightIcon.textContent = dayNightInfo.emoji;
+            dayNightText.textContent = dayNightInfo.text;
+        }
+        
+        // Get appropriate emoji based on weather code and time
+        function getWeatherEmoji(weatherCode, isDay) {
+            const weatherInfo = weatherCodeMap[weatherCode] || { desc: "Unknown", emoji: "☀️" };
+            let emoji = weatherInfo.emoji;
+            
+            // Convert day emojis to night versions if it's nighttime
+            if (!isDay) {
+                const nightEmojiMap = {
+                    "☀️": "🌙",
+                    "🌤️": "☁️",
+                    "⛅": "☁️",
+                    "🌦️": "🌧️"
+                };
+                if (nightEmojiMap[emoji]) {
+                    emoji = nightEmojiMap[emoji];
+                }
+            }
+            
+            return emoji;
+        }
+        
+        // Get time ago string
+        function getTimeAgo(timestamp) {
+            const now = new Date();
+            const diff = now - timestamp;
+            const minutes = Math.floor(diff / 60000);
+            
+            if (minutes < 1) return 'Just now';
+            if (minutes === 1) return '1 min ago';
+            if (minutes < 60) return `${minutes} mins ago`;
+            
+            const hours = Math.floor(minutes / 60);
+            if (hours === 1) return '1 hour ago';
+            if (hours < 24) return `${hours} hours ago`;
+            
+            const days = Math.floor(hours / 24);
+            return `${days} day${days > 1 ? 's' : ''} ago`;
+        }
+        
+        // Set background based on weather condition
+        function setWeatherBackground(weatherCode, isDay) {
+            const body = document.body;
+            
+            // Remove all background classes
+            const bgClasses = [
+                'bg-clear-sky', 'bg-thunderstorm', 'bg-partly-cloudy', 'bg-rain', 
+                'bg-snow', 'bg-lightning', 'bg-fog', 'bg-overcast', 
+                'bg-extreme-heat', 'bg-extreme-cold', 'bg-sunrise-sunset'
+            ];
+            bgClasses.forEach(bgClass => body.classList.remove(bgClass));
+            
+            // Get background based on weather code
+            const backgroundInfo = weatherCodeToBackground[weatherCode] || { day: 'bg-clear-sky', night: 'bg-clear-sky' };
+            const backgroundClass = isDay ? backgroundInfo.day : backgroundInfo.night;
+            
+            // Add the appropriate background class
+            body.classList.add(backgroundClass);
+        }
+        
+        // Better geocoding function using Geonames API
+        async function geocodeLocation(query) {
+            try {
+                // First try with Geonames for better country/city resolution
+                const response = await fetch(`http://api.geonames.org/searchJSON?q=${encodeURIComponent(query)}&maxRows=5&username=demo`);
+                const data = await response.json();
+                
+                if (data.geonames && data.geonames.length > 0) {
+                    // Prefer cities over countries, capitals over other cities
+                    const locations = data.geonames.sort((a, b) => {
+                        // Prioritize capitals and populated places
+                        if (a.fcl === 'P' && b.fcl !== 'P') return -1;
+                        if (b.fcl === 'P' && a.fcl !== 'P') return 1;
+                        return (b.population || 0) - (a.population || 0);
+                    });
+                    
+                    const bestLocation = locations[0];
+                    return {
+                        name: bestLocation.name,
+                        country: bestLocation.countryName,
+                        lat: bestLocation.lat,
+                        lon: bestLocation.lng,
+                        type: bestLocation.fclName
+                    };
+                }
+                
+                throw new Error('Location not found');
+            } catch (error) {
+                console.error('Geonames error:', error);
+                // Fallback to wttr.in for coordinates
+                try {
+                    const fallback = await fetch(`https://wttr.in/${encodeURIComponent(query)}?format=j1`);
+                    const data = await fallback.json();
+                    return {
+                        name: data.nearest_area[0].areaName[0].value,
+                        country: data.nearest_area[0].country[0].value,
+                        lat: data.nearest_area[0].latitude,
+                        lon: data.nearest_area[0].longitude,
+                        type: 'fallback'
+                    };
+                } catch (fallbackError) {
+                    throw new Error(`Cannot find location: ${query}`);
+                }
+            }
+        }
+        
+        // Save city to localStorage
+        function saveCityToStorage(city) {
+            localStorage.setItem('lastSearchedCity', city);
+        }
+        
+        // Get city from localStorage
+        function getCityFromStorage() {
+            return localStorage.getItem('lastSearchedCity');
+        }
+        
+        // Load saved city on page load
+        function loadSavedCity() {
+            const savedCity = getCityFromStorage();
+            if (savedCity) {
+                citySearch.value = savedCity;
+                return savedCity;
+            }
+            return 'Tashkent'; // Default city
+        }
+        
+        // Fetch weather data for extreme locations
+        async function fetchExtremeWeather() {
+            const extremes = {};
+            
+            try {
+                // Fetch data for known extreme locations
+                const promises = Object.entries(extremeLocations).map(async ([type, location]) => {
+                    try {
+                        const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${location.lat}&lon=${location.lon}&appid=bbdb9db7c6f7f0642c8c5e1d9c77e6a7&units=metric`);
+                        const data = await response.json();
+                        
+                        extremes[type] = {
+                            name: location.name,
+                            country: location.country,
+                            temperature: Math.round(data.main.temp),
+                            humidity: data.main.humidity,
+                            windspeed: Math.round(data.wind.speed * 3.6), // Convert to km/h
+                            description: data.weather[0].description
+                        };
+                    } catch (error) {
+                        console.error(`Error fetching ${type} extreme:`, error);
+                        // Fallback to Open-Meteo
+                        try {
+                            const fallback = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${location.lat}&longitude=${location.lon}&current_weather=true`);
+                            const data = await fallback.json();
+                            
+                            extremes[type] = {
+                                name: location.name,
+                                country: location.country,
+                                temperature: Math.round(data.current_weather.temperature),
+                                windspeed: Math.round(data.current_weather.windspeed),
+                                description: "Weather data"
+                            };
+                        } catch (fallbackError) {
+                            // Use placeholder data
+                            extremes[type] = {
+                                name: location.name,
+                                country: location.country,
+                                temperature: type === 'hottest' ? 45 : type === 'coldest' ? -50 : 15,
+                                windspeed: type === 'windiest' ? 120 : 20,
+                                humidity: type === 'humid' ? 95 : 60,
+                                description: "Extreme location"
+                            };
+                        }
+                    }
+                });
+                
+                await Promise.all(promises);
+                return extremes;
+                
+            } catch (error) {
+                console.error('Error fetching extreme weather:', error);
+                // Return fallback data
+                return {
+                    hottest: { name: "Death Valley", country: "USA", temperature: 45, windspeed: 15, humidity: 20 },
+                    coldest: { name: "Vostok Station", country: "Antarctica", temperature: -50, windspeed: 25, humidity: 10 },
+                    windiest: { name: "Mount Washington", country: "USA", temperature: -15, windspeed: 120, humidity: 85 },
+                    humid: { name: "Mawsynram", country: "India", temperature: 18, windspeed: 10, humidity: 95 }
+                };
+            }
+        }
+        
+        // Fetch extreme weather data
+        async function fetchExtremeWeatherData() {
+            factsLoading.classList.remove('hidden');
+            refreshIcon.classList.add('animate-spin');
+            
+            try {
+                const extremes = await fetchExtremeWeather();
+                
+                // Update UI with extreme data
+                hottestCity.textContent = `${extremes.hottest.name}, ${extremes.hottest.country}: ${extremes.hottest.temperature}°C`;
+                coldestCity.textContent = `${extremes.coldest.name}, ${extremes.coldest.country}: ${extremes.coldest.temperature}°C`;
+                windiestCity.textContent = `${extremes.windiest.name}, ${extremes.windiest.country}: ${extremes.windiest.windspeed} km/h`;
+                mostHumid.textContent = `${extremes.humid.name}, ${extremes.humid.country}: ${extremes.humid.humidity}%`;
+                
+                // Update timestamps
+                const now = new Date();
+                hottestUpdated.textContent = getTimeAgo(now);
+                coldestUpdated.textContent = getTimeAgo(now);
+                windiestUpdated.textContent = getTimeAgo(now);
+                humidUpdated.textContent = getTimeAgo(now);
+                
+                lastExtremeUpdate = now;
+                
+            } catch (error) {
+                console.error('Error fetching extreme weather data:', error);
+                hottestCity.textContent = "Global data unavailable";
+                coldestCity.textContent = "Global data unavailable";
+                windiestCity.textContent = "Global data unavailable";
+                mostHumid.textContent = "Global data unavailable";
+            } finally {
+                factsLoading.classList.add('hidden');
+                refreshIcon.classList.remove('animate-spin');
+            }
+        }
+        
+        // Fetch weather data for searched city
+        async function getWeather(query) {
+            try {
+                // Show loading spinner
+                loadingSpinner.classList.remove('hidden');
+                weatherCard.classList.add('hidden');
+                errorMessage.classList.add('hidden');
+                
+                // First geocode the location
+                const location = await geocodeLocation(query);
+                
+                // Get weather data from Open-Meteo with coordinates
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${location.lat}&longitude=${location.lon}&current_weather=true&timezone=auto`);
+                const data = await res.json();
+                const currentWeather = data.current_weather;
+                const timezone = data.timezone;
+                const isDay = currentWeather.is_day === 1;
+                
+                // Get additional data from wttr.in for humidity
+                const wttrRes = await fetch(`https://wttr.in/${encodeURIComponent(query)}?format=j1`);
+                const wttrData = await wttrRes.json();
+                const humidityValue = wttrData.current_condition[0].humidity;
+                
+                // Get weather info
+                const weatherInfo = weatherCodeMap[currentWeather.weathercode] || { desc: "Unknown", emoji: "☀️" };
+                const emoji = getWeatherEmoji(currentWeather.weathercode, isDay);
+                
+                // Set background based on weather condition
+                setWeatherBackground(currentWeather.weathercode, isDay);
+                
+                // Update UI with weather data
+                cityName.textContent = location.name;
+                locationInfo.textContent = location.country || 'Unknown country';
+                temperature.textContent = `${Math.round(currentWeather.temperature)}°C`;
+                weatherDesc.textContent = weatherInfo.desc;
+                windSpeed.textContent = `${currentWeather.windspeed} km/h`;
+                windDirection.textContent = getWindDirection(currentWeather.winddirection);
+                humidity.textContent = `${humidityValue}%`;
+                weatherIcon.textContent = emoji;
+                
+                // Update day/night indicator
+                updateDayNightIndicator(isDay);
+                
+                // Update global timezone
+                currentTimezone = timezone;
+                
+                // Update date and time immediately
+                updateCityDateTime();
+                
+                // Clear any existing interval
+                if (window.cityTimeInterval) {
+                    clearInterval(window.cityTimeInterval);
+                }
+                
+                // Start updating time every minute for this city
+                window.cityTimeInterval = setInterval(updateCityDateTime, 60000);
+                
+                // Save city to localStorage
+                saveCityToStorage(query);
+                
+                // Hide loading spinner and show weather card
+                loadingSpinner.classList.add('hidden');
+                weatherCard.classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error fetching weather data:', error);
+                loadingSpinner.classList.add('hidden');
+                errorText.textContent = error.message;
+                errorMessage.classList.remove('hidden');
+            }
+        }
+        
+        // Search event handlers
+        searchBtn.addEventListener('click', () => {
+            const query = citySearch.value.trim();
+            if (query) {
+                getWeather(query);
+            }
+        });
+        
+        citySearch.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                searchBtn.click();
+            }
+        });
+        
+        // Refresh extremes button
+        refreshExtremesBtn.addEventListener('click', () => {
+            fetchExtremeWeatherData();
+        });
+        
+        // Auto-save city when typing (optional)
+        citySearch.addEventListener('input', () => {
+            const query = citySearch.value.trim();
+            if (query) {
+                saveCityToStorage(query);
+            }
+        });
+        
+        // Initialize with saved city or default
+        const initialCity = loadSavedCity();
+        getWeather(initialCity);
+        fetchExtremeWeatherData();
+        
+        // Update extremes every 5 minutes
+        setInterval(fetchExtremeWeatherData, 5 * 60 * 1000);
+        
+        // Update timestamps every minute
+        setInterval(() => {
+            if (lastExtremeUpdate) {
+                hottestUpdated.textContent = getTimeAgo(lastExtremeUpdate);
+                coldestUpdated.textContent = getTimeAgo(lastExtremeUpdate);
+                windiestUpdated.textContent = getTimeAgo(lastExtremeUpdate);
+                humidUpdated.textContent = getTimeAgo(lastExtremeUpdate);
+            }
+        }, 60000);
+    </script>
+</body>
+</html>
